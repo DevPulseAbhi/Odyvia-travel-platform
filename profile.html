@@ -1,0 +1,124 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Odyvia | Profile</title>
+    <link rel="stylesheet" href="profile.css">
+</head>
+
+<body>
+    <header class="booking-header">
+        <nav class="booking-nav" aria-label="Main navigation">
+            <a href="index.html" class="brand">
+                <img src="Logo/Company-logo.png" alt="Odyvia">
+            </a>
+            <button class="nav-toggle" type="button" aria-expanded="false" aria-label="Open navigation menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <div class="nav-links nav-menu">
+                <a href="index.html">Home</a>
+                <a href="about.html">About Us</a>
+                <a href="index.html#destinations">Destinations</a>
+                <a href="contact.html">Contact Us</a>
+                <a href="profile.html" aria-current="page">Profile</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="profile-page">
+        <section class="profile-hero">
+            <div class="hero-backdrop"></div>
+            <div class="hero-content">
+                <p class="eyebrow">Odyvia profile</p>
+                <h1>Your Travel Space</h1>
+                <p>Track your trips, revisit upcoming plans, and keep your travel details in one polished place.</p>
+            </div>
+        </section>
+
+        <section class="profile-shell">
+            <article class="profile-card reveal-card" id="profileCard">
+                <div class="profile-avatar" id="profileAvatar">G</div>
+                <div class="profile-copy">
+                    <p class="section-label">Traveler Profile</p>
+                    <h2 id="profileName">Guest User</h2>
+                    <p id="profileEmail">Login to manage your bookings and profile.</p>
+                    <p class="member-since" id="memberSince">Member since 2026</p>
+                </div>
+                <div class="profile-actions" id="guestActions">
+                    <a href="login.html" class="profile-btn primary">Login</a>
+                    <a href="signup.html" class="profile-btn secondary">Sign Up</a>
+                </div>
+                <div class="profile-actions" id="memberActions" hidden>
+                    <button type="button" class="profile-btn secondary logout-btn" id="logoutButton">Logout</button>
+                </div>
+            </article>
+
+            <section class="trips-section reveal-card">
+                <div class="section-heading">
+                    <p class="section-label">Booking History</p>
+                    <h2>My Trips</h2>
+                </div>
+
+                <div class="trip-grid" id="tripGrid"></div>
+
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-icon">✦</div>
+                    <h3>No trips booked yet.</h3>
+                    <p>Once your bookings are confirmed, they will appear here for quick access.</p>
+                    <a href="index.html#destinations" class="profile-btn primary">Explore Destinations</a>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-col">
+                <img src="Logo/Company-logo.png" alt="Odyvia Logo" class="footer-logo">
+                <p class="tagline">Your trusted partner for unforgettable journeys.</p>
+            </div>
+
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="index.html#destinations">Destinations</a></li>
+                    <li><a href="contact.html">Contact Us</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="booking.html?destination=rishikesh">Packages</a></li>
+                    <li><a href="contact.html">Support</a></li>
+                    <li><a href="profile.html">Profile</a></li>
+                    <li><a href="forgot.html">Help</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Follow Us</h4>
+                <div class="social-icons">
+                    <a href="#"><img src="Logo/facebook.png" alt="Facebook"></a>
+                    <a href="#"><img src="Logo/instagram.png" alt="Instagram"></a>
+                    <a href="#"><img src="Logo/twitter.png" alt="Twitter"></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2026 Odyvia | All rights reserved <br>Designed & Developed by Abhinav Deshwal</p>
+        </div>
+    </footer>
+
+    <script type="module" src="profile.js"></script>
+    <script src="odyvia.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,326 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ODYVIA | Explore The World With Us</title>
+    <link rel="preload" as="video" href="Background.mp4" type="video/mp4">
+    <link rel="preload" as="video" href="Background.mp4" fetchpriority="high">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="main">
+        <section class="hero-container" aria-label="Odyvia hero">
+            <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="Background.mp4">
+                <source src="Background.mp4" type="video/mp4">
+            </video>
+            <div class="hero-overlay"></div>
+            <div class="hero-vignette"></div>
+
+            <header class="booking-header">
+                <nav class="booking-nav" aria-label="Main navigation">
+                    <a href="index.html" class="brand">
+                        <img src="Logo/Company-logo.png" alt="Odyvia">
+                    </a>
+                    <button class="nav-toggle" type="button" aria-expanded="false" aria-label="Open navigation menu">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                    <div class="nav-links nav-menu">
+                        <a href="index.html">Home</a>
+                        <a href="about.html">About Us</a>
+                        <a href="#destinations">Destinations</a>
+                        <a href="contact.html">Contact Us</a>
+                        <a href="profile.html">Profile</a>
+                    </div>
+                </nav>
+            </header>
+
+            <div class="hero-content">
+                <div class="hero-layout">
+                    <div class="hero-copy">
+                        <span class="hero-kicker">Curated journeys for every pace</span>
+                        <h1>Discover Your<br>Next Adventure</h1>
+                        <p class="hero-text">From island hideaways to mountain drives and city escapes, Odyvia brings together stays, routes, and moments that feel beautifully put together from the first click.</p>
+                        <div class="hero-actions">
+                            <button class="explore-btn">Explore Now</button>
+                            <a href="#destinations" class="hero-link">View destinations</a>
+                        </div>
+                    </div>
+
+                    <aside class="hero-panel">
+                        <div class="hero-panel-top">
+                            <p class="panel-label">Why travelers return</p>
+                            <h2>Thoughtful trip planning with a premium, easy flow.</h2>
+                        </div>
+                        <div class="hero-stats">
+                            <article>
+                                <strong>08</strong>
+                                <span>Signature destinations</span>
+                            </article>
+                            <article>
+                                <strong>24/7</strong>
+                                <span>Travel support</span>
+                            </article>
+                            <article>
+                                <strong>4.9</strong>
+                                <span>Top traveler satisfaction</span>
+                            </article>
+                        </div>
+                        <div class="hero-pill-row">
+                            <span class="hero-pill">Flexible stays</span>
+                            <span class="hero-pill">Verified plans</span>
+                            <span class="hero-pill">Smooth booking</span>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <section class="cards-section" id="destinations">
+        <div class="section-shell">
+            <div class="section-intro">
+                <div>
+                    <p class="eyebrow">Where to next</p>
+                    <h2 class="section-title">Popular Destinations</h2>
+                </div>
+                <p class="section-copy">Explore tropical coastlines, alpine escapes, cultural capitals, and spiritual retreats through destination stays designed to feel easy, polished, and memorable.</p>
+            </div>
+
+            <div class="destination-spotlight">
+                <div class="spotlight-image-wrap">
+                    <img src="Places/Rishikesh.jpg" alt="Rishikesh river rafting destination" class="spotlight-image">
+                </div>
+                <div class="spotlight-copy">
+                    <p class="eyebrow">Spotlight Journey</p>
+                    <h3>Rishikesh</h3>
+                    <p>River rafting, yoga retreats, Ganga ghats, Ganga Aarti and Himalayan foothill adventures.</p>
+                    <a href="booking.html?destination=rishikesh" class="spotlight-link">Book Now</a>
+                </div>
+            </div>
+
+            <div class="cards-grid">
+                <div class="card">
+                    <img src="Places/Lakshadweep.jpg" alt="Destination 1">
+                    <div class="card-body">
+                        <h3>Lakshadweep</h3>
+                        <p>Crystal-clear waters and untouched beatches, a hidden paradise of India.</p>
+                        <a href="booking.html?destination=lakshadweep" class="btn">Book Now</a>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <img src="Places/Manali.jpg" alt="Destination 2">
+                    <div class="card-body">
+                        <h3>Manali</h3>
+                        <p>Snowy mountains, pine forests, and adventure sports in Himachal's gem.</p>
+                        <a href="booking.html?destination=manali" class="btn">Book Now</a>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <img src="Places/Goa.jpg" alt="Destination 3">
+                    <div class="card-body">
+                        <h3>Goa</h3>
+                        <p>Golden beaches, vibrant nightlife, and a blend of Indian-Portuguese culture.</p>
+                        <a href="booking.html?destination=goa" class="btn">Book Now</a>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <img src="Places/Bali.jpg" alt="Destination 4">
+                    <div class="card-body">
+                        <h3>Bali</h3>
+                        <p>Tropical island with temples, rice terraces, and world-famous beaches.</p>
+                        <a href="booking.html?destination=bali" class="btn">Book Now</a>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <img src="Places/Paris.jpg" alt="Destination 5">
+                    <div class="card-body">
+                        <h3>Paris</h3>
+                        <p>The romantic City of Light, home to the Eiffel Tower and timeless art.</p>
+                        <a href="booking.html?destination=paris" class="btn">Book Now</a>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <img src="Places/Maldives.jpg" alt="Destination 6">
+                    <div class="card-body">
+                        <h3>Maldives</h3>
+                        <p>Turquoise lagoons, water villas, and a dreamy escape in the Indian Ocean.</p>
+                        <a href="booking.html?destination=maldives" class="btn">Book Now</a>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <img src="Places/Ladakh.jpg" alt="Destination 7">
+                    <div class="card-body">
+                        <h3>Ladakh</h3>
+                        <p>A Himalayan wonderland of monasteries, high passes, and serene lakes.</p>
+                        <a href="booking.html?destination=ladakh" class="btn">Book Now</a>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <img src="Places/Rishikesh.jpg" alt="Rishikesh river rafting destination">
+                    <div class="card-body">
+                        <h3>Rishikesh</h3>
+                        <p>River rafting, yoga retreats, Ganga ghats, Ganga Aarti and Himalayan foothill adventures.</p>
+                        <a href="booking.html?destination=rishikesh" class="btn">Book Now</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="categories">
+        <div class="section-shell category-shell">
+            <div class="category-intro">
+                <p class="eyebrow">Browse by mood</p>
+                <h2>Find trips that suit your vibe</h2>
+                <p>Choose the kind of getaway you want and let the destination grid narrow itself around that feeling.</p>
+            </div>
+            <div class="category-row">
+                <div class="category">
+                    <span class="icon">&#127965</span>
+                    <p>Beaches</p>
+                </div>
+                <div class="category">
+                    <span class="icon">&#127956</span>
+                    <p>Mountains</p>
+                </div>
+                <div class="category">
+                    <span class="icon">&#127961</span>
+                    <p>Cities</p>
+                </div>
+                <div class="category">
+                    <span class="icon">&#127794</span>
+                    <p>Nature</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="testimonials">
+        <div class="section-shell testimonial-shell">
+            <div class="section-intro testimonial-intro">
+                <div>
+                    <p class="eyebrow">Traveler stories</p>
+                    <h2>What Our Travelers Say</h2>
+                </div>
+                <p class="section-copy">Real trips, easy planning, and memorable stays. The experience stays warm and reliable long after the booking is done.</p>
+            </div>
+
+            <div class="testimonial-grid">
+                <div class="testimonial-card">
+                    <img src="Review Images/Aarav-sharma.jpg" alt="User" class="profile-pic">
+                    <h3>Aarav Sharma</h3>
+                    <p class="location">New Delhi, India</p>
+                    <div class="stars">&#9733; &#9733; &#9733; &#9733; &#9733;</div>
+                    <p class="review">"Amazing experience, everything was well organized!"</p>
+                </div>
+
+                <div class="testimonial-card">
+                    <img src="Review Images/Emily-Johnson.jpg" alt="User" class="profile-pic">
+                    <h3>Emily Johnson</h3>
+                    <p class="location">New York, USA</p>
+                    <div class="stars">&#9733; &#9733; &#9733; &#9733; &#9733;</div>
+                    <p class="review">"Loved the hospitality and smooth booking process."</p>
+                </div>
+
+                <div class="testimonial-card">
+                    <img src="Review Images/rohan-Mehta.jpg" alt="User" class="profile-pic">
+                    <h3>Rohan Mehta</h3>
+                    <p class="location">Mumbai, India</p>
+                    <div class="stars">&#9733; &#9733; &#9733; &#9733; &#9733;</div>
+                    <p class="review">"Best trip of my life! Totally worth it."</p>
+                </div>
+
+                <div class="testimonial-card">
+                    <img src="Review Images/Sophia-Lee.jpg" alt="User" class="profile-pic">
+                    <h3>Sophia Lee</h3>
+                    <p class="location">Sydney, Australia</p>
+                    <div class="stars">&#9733; &#9733; &#9733; &#9733; &#9733;</div>
+                    <p class="review">"Great destinations and affordable packages."</p>
+                </div>
+
+                <div class="testimonial-card">
+                    <img src="Review Images/Arjun-Singh.jpg" alt="User" class="profile-pic">
+                    <h3>Arjun Singh</h3>
+                    <p class="location">Chandigarh, India</p>
+                    <div class="stars">&#9733; &#9733; &#9733; &#9733; &#9733;</div>
+                    <p class="review">"Everything was super smooth & stress free!"</p>
+                </div>
+
+                <div class="testimonial-card">
+                    <img src="Review Images/Olivia-Brown.jpg" alt="User" class="profile-pic">
+                    <h3>Olivia Brown</h3>
+                    <p class="location">London, UK</p>
+                    <div class="stars">&#9733; &#9733; &#9733; &#9733; &#9733;</div>
+                    <p class="review">"Highly recommended, I'll book again!"</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta">
+        <div class="section-shell cta-shell">
+            <div class="cta-copy">
+                <p class="eyebrow">Start planning</p>
+                <h2>Ready to explore the world?</h2>
+            </div>
+            <button class="cta-btn">Plan Your Trip Now</button>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-col">
+                <img src="Logo/Company-logo.png" alt="Odyvia Logo" class="footer-logo" />
+                <p class="tagline">Your trusted partner for unforgettable journeys.</p>
+            </div>
+
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="#destinations">Destinations</a></li>
+                    <li><a href="#">Categories</a></li>
+                    <li><a href="contact.html">Contact Us</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="#">Travel Guides</a></li>
+                    <li><a href="#">Blog</a></li>
+                    <li><a href="#">FAQs</a></li>
+                    <li><a href="#">Support</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Follow Us</h4>
+                <div class="social-icons">
+                    <a href="#"><img src="Logo/facebook.png" alt="Facebook" /></a>
+                    <a href="https://www.instagram.com/enigma._here/"><img src="Logo/instagram.png" alt="Instagram" /></a>
+                    <a href="#"><img src="Logo/twitter.png" alt="Twitter" /></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2026 Odyvia | All rights reserved<br>Designed & Developed by Abhinav Deshwal</p>
+        </div>
+    </footer>
+    <script src="odyvia.js"></script>
+</body>
+
+</html>

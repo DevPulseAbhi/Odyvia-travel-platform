@@ -1,0 +1,44 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Odyvia | Reset Password</title>
+    <link rel="stylesheet" href="forgot.css">
+</head>
+
+<body data-firebase-auth="true">
+    <div class="forgot-page">
+
+        <div class="forgot-card">
+
+            <h2>Reset Password</h2>
+            <p class="sub">
+                Enter your email and we'll send you a link to reset your password.
+            </p>
+
+            <form>
+
+                <div class="input-box">
+                    <input type="email" required>
+                    <label>Email Address</label>
+                </div>
+
+                <button class="btn">Send Reset Link</button>
+
+                <p class="back-login">
+                    Remember your password? <a href="login.html">Login</a>
+                </p>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <script src="odyvia.js"></script>
+    <script type="module" src="firebase-auth.js"></script>
+</body>
+
+</html>

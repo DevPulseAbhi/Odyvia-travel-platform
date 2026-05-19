@@ -1,0 +1,116 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Odyvia | Login</title>
+    <link rel="stylesheet" href="login.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+</head>
+
+<body data-firebase-auth="true">
+    <div class="login-page">
+
+        <div class="login-card">
+
+            <!-- LEFT SIDE -->
+            <div class="card-left">
+                <div class="image-text">
+                    <h2>Travel is the only thing you buy that makes you richer...</h2>
+                </div>
+            </div>
+
+            <!-- RIGHT SIDE -->
+            <div class="card-right">
+                <h2 class="title"><a href="index.html">Odyvia</a></h2>
+                <p class="sub">Welcome back, explore again</p>
+
+                <form>
+
+                    <div class="input-box">
+                        <input type="email" required>
+                        <label>Email</label>
+                    </div>
+
+                    <div class="input-box">
+                        <input type="password" required>
+                        <label>Password</label>
+                    </div>
+
+                    <div class="options">
+                        <a href="forgot.html">Forgot Password?</a>
+                    </div>
+
+                    <button class="btn">Login</button>
+
+                    <div class="divider">or</div>
+
+                    <div class="social-login">
+                        <button class="google">
+                            <img src="Logo/google.png"> Continue with Google
+                        </button>
+
+                        <button class="apple">
+                            <img src="Logo/apple.png"> Continue with Apple
+                        </button>
+                    </div>
+
+                    <p class="signup-text">
+                        Don't have an account? <a href="signup.html">Sign up</a>
+                    </p>
+                </form>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-col">
+                <img src="Logo/Company-logo.png" alt="Odyvia Logo" class="footer-logo" />
+                <p class="tagline">Your trusted partner for unforgettable journeys.</p>
+            </div>
+
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="#">Destinations</a></li>
+                    <li><a href="#">Categories</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="#">Travel Guides</a></li>
+                    <li><a href="#">Blog</a></li>
+                    <li><a href="#">FAQs</a></li>
+                    <li><a href="#">Support</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Follow Us</h4>
+                <div class="social-icons">
+                    <a href="#"><img src="Logo/facebook.png" alt="Facebook" /></a>
+                    <a href="#"><img src="Logo/instagram.png" alt="Instagram" /></a>
+                    <a href="#"><img src="Logo/twitter.png" alt="Twitter" /></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2026 Odyvia | All rights reserved <br>Designed & Developed by Abhinav Deshwal</p>
+        </div>
+    </footer>
+
+    <script src="odyvia.js"></script>
+    <script type="module" src="firebase-auth.js"></script>
+</body>
+
+</html>

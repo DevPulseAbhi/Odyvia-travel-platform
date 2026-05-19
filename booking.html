@@ -1,0 +1,160 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Odyvia | Book Your Trip</title>
+    <link rel="stylesheet" href="booking.css">
+</head>
+
+<body>
+    <header class="booking-header">
+        <nav class="booking-nav" aria-label="Main navigation">
+            <a href="index.html" class="brand">
+                <img src="Logo/Company-logo.png" alt="Odyvia">
+            </a>
+            <button class="nav-toggle" type="button" aria-expanded="false" aria-label="Open navigation menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <div class="nav-links nav-menu">
+                <a href="index.html">Home</a>
+                <a href="about.html">About Us</a>
+                <a href="index.html#destinations" aria-current="page">Destinations</a>
+                <a href="contact.html">Contact Us</a>
+                <a href="profile.html">Profile</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="booking-hero" aria-label="Trip highlights">
+            <div class="carousel-track" id="carouselTrack"></div>
+            <button class="carousel-btn prev" type="button" id="prevSlide" aria-label="Previous slide">&#8249;</button>
+            <button class="carousel-btn next" type="button" id="nextSlide" aria-label="Next slide">&#8250;</button>
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <p class="eyebrow">Odyvia curated package</p>
+                <h1 id="tripTitle">Trip Package</h1>
+                <p id="tripDuration">4 Days / 3 Nights</p>
+            </div>
+            <div class="carousel-dots" id="carouselDots" aria-label="Carousel controls"></div>
+        </section>
+
+        <section class="quick-info" aria-label="Trip quick information">
+            <article class="info-item">
+                <span class="info-icon">&#9733;</span>
+                <div>
+                    <small>Rating</small>
+                    <strong id="tripRating">4.8</strong>
+                </div>
+            </article>
+            <article class="info-item">
+                <span class="info-icon">&#9906;</span>
+                <div>
+                    <small>Location</small>
+                    <strong id="tripLocation">India</strong>
+                </div>
+            </article>
+            <article class="info-item">
+                <span class="info-icon">&#9719;</span>
+                <div>
+                    <small>Duration</small>
+                    <strong id="infoDuration">4D / 3N</strong>
+                </div>
+            </article>
+            <article class="info-item">
+                <span class="info-icon">&#8377;</span>
+                <div>
+                    <small>Starting Price</small>
+                    <strong id="startingPrice">Rs. 18,999</strong>
+                </div>
+            </article>
+        </section>
+
+        <section class="content-section overview-section">
+            <div class="section-label">Overview</div>
+            <h2 id="overviewHeading">A thoughtfully planned escape</h2>
+            <p id="tripOverview"></p>
+        </section>
+
+        <section class="content-section packages-section" id="packages">
+            <div class="section-label">Packages</div>
+            <h2>Choose Your Travel Style</h2>
+            <div class="package-grid" id="packageGrid"></div>
+        </section>
+
+        <section class="content-section included-section">
+            <div class="section-label">Included</div>
+            <h2>What's Included</h2>
+            <div class="included-grid" id="includedGrid"></div>
+        </section>
+
+        <section class="content-section itinerary-section">
+            <div class="section-label">Itinerary</div>
+            <h2>Day-wise Plan</h2>
+            <div class="accordion" id="itineraryAccordion"></div>
+        </section>
+
+        <section class="content-section reviews-section">
+            <div class="section-label">Reviews</div>
+            <h2>Traveler Stories</h2>
+            <div class="review-grid" id="reviewGrid"></div>
+        </section>
+
+        <section class="final-cta">
+            <h2>Book Your Trip Now</h2>
+            <p id="ctaText">Secure your travel plan and start counting down to your next escape.</p>
+            <button class="primary-btn" type="button" id="finalBookBtn">Book Now</button>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-col">
+                <img src="Logo/Company-logo.png" alt="Odyvia Logo" class="footer-logo">
+                <p class="tagline">Your trusted partner for unforgettable journeys.</p>
+            </div>
+
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="index.html#destinations">Destinations</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="contact.html">Contact Us</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="#packages">Packages</a></li>
+                    <li><a href="#itineraryAccordion">Itinerary</a></li>
+                    <li><a href="#reviewGrid">Reviews</a></li>
+                    <li><a href="forgot.html">Support</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Follow Us</h4>
+                <div class="social-icons">
+                    <a href="#"><img src="Logo/facebook.png" alt="Facebook"></a>
+                    <a href="#"><img src="Logo/instagram.png" alt="Instagram"></a>
+                    <a href="#"><img src="Logo/twitter.png" alt="Twitter"></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2026 Odyvia | All rights reserved <br>Designed & Developed by Abhinav Deshwal</p>
+        </div>
+    </footer>
+
+    <script type="module" src="booking.js"></script>
+    <script src="odyvia.js"></script>
+</body>
+
+</html>
