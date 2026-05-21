@@ -379,12 +379,92 @@ img {
   text-align: right;
 }
 
+.trip-details {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: 0;
+  opacity: 0;
+  transition: grid-template-rows 0.35s ease, opacity 0.3s ease, margin-top 0.3s ease;
+}
+
+.trip-card.is-expanded .trip-details {
+  grid-template-rows: 1fr;
+  margin-top: 18px;
+  opacity: 1;
+}
+
+.trip-details > * {
+  overflow: hidden;
+}
+
+.trip-detail-stack {
+  display: grid;
+  gap: 16px;
+}
+
+.trip-detail-block {
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(79, 195, 247, 0.08);
+  border: 1px solid rgba(79, 195, 247, 0.14);
+}
+
+.trip-detail-block h4,
+.traveler-detail-card h5 {
+  color: #12324a;
+}
+
+.trip-detail-block h4 {
+  margin-bottom: 12px;
+  font-size: 1rem;
+}
+
+.trip-detail-list {
+  display: grid;
+  gap: 10px;
+}
+
+.trip-detail-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: #5f6f7d;
+  font-size: 14px;
+}
+
+.trip-detail-item strong {
+  color: #12324a;
+  text-align: right;
+  font-weight: 600;
+}
+
+.traveler-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.traveler-detail-card {
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid rgba(15, 76, 107, 0.08);
+}
+
+.traveler-detail-card h5 {
+  margin-bottom: 10px;
+  font-size: 0.96rem;
+}
+
 .trip-actions {
   margin-top: 18px;
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 10px;
 }
 
+.view-toggle-btn,
 .cancel-booking-btn {
   min-height: 42px;
   padding: 10px 18px;
@@ -392,6 +472,7 @@ img {
   cursor: pointer;
 }
 
+.view-toggle-btn:disabled,
 .cancel-booking-btn:disabled {
   opacity: 0.72;
   cursor: wait;
@@ -545,7 +626,43 @@ img {
   }
 }
 
+
+@media (max-width: 767px) {
+  .trip-top,
+  .trip-meta-item,
+  .trip-detail-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .trip-meta-item strong,
+  .trip-detail-item strong {
+    width: 100%;
+    text-align: left;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .trip-detail-block,
+  .traveler-detail-card {
+    padding: 14px;
+  }
+
+  .trip-actions {
+    justify-content: stretch;
+  }
+
+  .view-toggle-btn,
+  .cancel-booking-btn {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+}
 @media (min-width: 768px) {
+  .traveler-detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .booking-nav {
     padding: 18px 24px;
   }
@@ -604,3 +721,4 @@ img {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+

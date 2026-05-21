@@ -56,6 +56,20 @@ function bindBookingActions() {
   if (!tripGrid) return;
 
   tripGrid.addEventListener("click", async (event) => {
+    const toggleButton = event.target.closest(".view-toggle-btn");
+    if (toggleButton) {
+      const tripCard = toggleButton.closest(".trip-card");
+      const details = tripCard?.querySelector(".trip-details");
+      if (!tripCard || !details) return;
+
+      const willExpand = !tripCard.classList.contains("is-expanded");
+      tripCard.classList.toggle("is-expanded", willExpand);
+      toggleButton.textContent = willExpand ? "View Less" : "View More";
+      toggleButton.setAttribute("aria-expanded", String(willExpand));
+      details.setAttribute("aria-hidden", String(!willExpand));
+      return;
+    }
+
     const button = event.target.closest(".cancel-booking-btn");
     if (!button) return;
 
@@ -184,7 +198,11 @@ function renderTrips(bookings) {
                 <strong>${escapeHtml(String(travelers))}</strong>
               </div>
             </div>
+            <div class="trip-details" aria-hidden="true">
+              ${renderBookingDetails(booking)}
+            </div>
             <div class="trip-actions">
+              <button type="button" class="profile-btn secondary view-toggle-btn" aria-expanded="false">View More</button>
               <button type="button" class="profile-btn secondary cancel-booking-btn">Cancel Booking</button>
             </div>
           </div>
@@ -192,6 +210,90 @@ function renderTrips(bookings) {
       `;
     })
     .join("");
+}
+
+function renderBookingDetails(booking) {
+  const details = [];
+  const pickupCity = booking.pickupCity || "Not provided";
+  const specialRequests = booking.specialRequests || "Not provided";
+  const leadTraveler = booking.leadTraveler || {};
+  const travelerDetails = Array.isArray(booking.travelerDetails) ? booking.travelerDetails : [];
+  const pricing = booking.priceBreakdown || {};
+
+  details.push(renderDetailRow("Package name", booking.packageLabel || booking.selectedPackage || booking.packageType || "Package"));
+  details.push(renderDetailRow("Travel date", formatDate(booking.travelDate)));
+  details.push(renderDetailRow("Pickup city", pickupCity));
+  details.push(renderDetailRow("Special requests", specialRequests));
+
+  if (leadTraveler.fullName || leadTraveler.email || leadTraveler.phone) {
+    details.push(`
+      <div class="trip-detail-block">
+        <h4>Lead Traveler</h4>
+        <div class="trip-detail-list">
+          ${renderDetailRow("Name", leadTraveler.fullName || "Not provided")}
+          ${renderDetailRow("Email", leadTraveler.email || "Not provided")}
+          ${renderDetailRow("Phone", leadTraveler.phone || "Not provided")}
+        </div>
+      </div>
+    `);
+  }
+
+  if (travelerDetails.length) {
+    details.push(`
+      <div class="trip-detail-block">
+        <h4>Traveler Details</h4>
+        <div class="traveler-detail-grid">
+          ${travelerDetails
+            .map(
+              (traveler, index) => `
+                <div class="traveler-detail-card">
+                  <h5>Traveler ${index + 1}</h5>
+                  <div class="trip-detail-list">
+                    ${renderDetailRow("Name", traveler.fullName || "Not provided")}
+                    ${renderDetailRow("Age", traveler.age ? String(traveler.age) : "Not provided")}
+                    ${renderDetailRow("Gender", traveler.gender || "Not provided")}
+                    ${renderDetailRow("Type", traveler.type ? capitalizeWord(traveler.type) : "Not provided")}
+                  </div>
+                </div>
+              `
+            )
+            .join("")}
+        </div>
+      </div>
+    `);
+  }
+
+  if (Object.keys(pricing).length) {
+    details.push(`
+      <div class="trip-detail-block">
+        <h4>Pricing</h4>
+        <div class="trip-detail-list">
+          ${renderDetailRow("Adult count", pricing.adultCount ? String(pricing.adultCount) : "0")}
+          ${renderDetailRow("Child count", pricing.childCount ? String(pricing.childCount) : "0")}
+          ${renderDetailRow("Adult fare", pricing.adultUnitPrice ? formatPrice(pricing.adultUnitPrice) : "Not provided")}
+          ${renderDetailRow("Child fare", pricing.childUnitPrice ? formatPrice(pricing.childUnitPrice) : "Not provided")}
+          ${renderDetailRow("Subtotal", pricing.subtotal ? formatPrice(pricing.subtotal) : "Not provided")}
+          ${renderDetailRow("Taxes", pricing.taxes ? formatPrice(pricing.taxes) : "Not provided")}
+          ${renderDetailRow("Total", booking.totalPrice ? formatPrice(booking.totalPrice) : pricing.total ? formatPrice(pricing.total) : "Not provided")}
+        </div>
+      </div>
+    `);
+  }
+
+  if (booking.bookingTimestamp || booking.createdAt) {
+    details.push(renderDetailRow("Booked on", formatDateTime(booking.bookingTimestamp || booking.createdAt)));
+  }
+
+  return `<div class="trip-detail-stack">${details.join("")}</div>`;
+}
+
+function renderDetailRow(label, value) {
+  return `
+    <div class="trip-detail-item">
+      <span>${escapeHtml(label)}</span>
+      <strong>${escapeHtml(value)}</strong>
+    </div>
+  `;
 }
 
 function normalizeStatus(status) {
@@ -208,6 +310,23 @@ function formatDate(value) {
   return date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 }
 
+function formatDateTime(value) {
+  if (!value) return "Not available";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+function formatPrice(value) {
+  return `Rs. ${Math.round(Number(value) || 0).toLocaleString("en-IN")}`;
+}
+
 function deriveNameFromEmail(email) {
   if (!email) return "";
   const name = email.split("@")[0].replace(/[._-]+/g, " ").trim();
@@ -216,6 +335,10 @@ function deriveNameFromEmail(email) {
     .filter(Boolean)
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
+}
+
+function capitalizeWord(value) {
+  return String(value).charAt(0).toUpperCase() + String(value).slice(1);
 }
 
 function setText(id, value) {
@@ -234,3 +357,4 @@ function escapeHtml(value) {
     return entities[char];
   });
 }
+
