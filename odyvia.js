@@ -207,13 +207,25 @@
 
       .odyvia-reveal {
         opacity: 0;
-        transform: translateY(22px);
-        transition: opacity 0.55s ease, transform 0.55s ease;
+        transform: translate3d(0, 24px, 0);
+        transition:
+          opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        transition-delay: var(--odyvia-reveal-delay, 0ms);
+        will-change: opacity, transform;
       }
 
       .odyvia-reveal.is-visible {
         opacity: 1;
-        transform: translateY(0);
+        transform: translate3d(0, 0, 0);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .odyvia-reveal {
+          opacity: 1;
+          transform: none;
+          transition: none;
+        }
       }
 
       body.nav-open {
@@ -515,8 +527,100 @@
   }
 
   function initRevealEffects() {
-    const elements = $$(".card, .category, .testimonial-card, .why-card, .about-text, .about-image");
+    const selectors = [
+      ".cards-section",
+      ".categories",
+      ".testimonials",
+      ".cta",
+      ".about-split",
+      ".why-odyvia",
+      ".contact-main",
+      ".faq-section",
+      ".trust-strip",
+      ".booking-form-shell",
+      ".quick-info",
+      ".overview-section",
+      ".package-section",
+      ".included-section",
+      ".itinerary-section",
+      ".reviews-section",
+      ".final-cta",
+      ".profile-shell",
+      ".trips-section",
+      ".selected-package-card",
+      ".booking-form-card",
+      ".trip-summary-card",
+      ".profile-card",
+      ".contact-card",
+      ".faq-item",
+      ".trust-item",
+      ".package-card",
+      ".included-item",
+      ".review-card",
+      ".accordion-item",
+      ".trip-card",
+      ".empty-state",
+      ".card",
+      ".category",
+      ".testimonial-card",
+      ".why-card",
+      ".about-text",
+      ".about-image",
+      ".hero-panel",
+      ".section-intro",
+      ".section-heading",
+      ".section-title",
+      ".hero-copy h1",
+      ".hero-copy p",
+      ".hero-copy .hero-actions",
+      ".hero-content .eyebrow",
+      ".hero-content .section-label",
+      ".spotlight-copy",
+      ".info-item",
+      ".traveler-card",
+      ".field-grid",
+      ".counter-card",
+      ".trip-detail-block",
+      ".traveler-detail-card"
+    ];
+
+    const elements = Array.from(new Set($$(selectors.join(", ")))).filter((element) => {
+      if (!element || element.classList.contains("odyvia-reveal")) return false;
+      if (element.closest(".booking-header, .footer")) return false;
+      return true;
+    });
+
     if (!elements.length || !("IntersectionObserver" in window)) return;
+
+    const staggerGroups = [
+      ".cards-grid",
+      ".category-row",
+      ".testimonial-grid",
+      ".why-grid",
+      ".info-list",
+      ".trust-strip",
+      ".package-grid",
+      ".included-grid",
+      ".review-grid",
+      ".accordion",
+      ".traveler-list",
+      ".trip-grid",
+      ".section-intro",
+      ".section-heading"
+    ];
+
+    elements.forEach((element) => {
+      const staggerParent = element.closest(staggerGroups.join(", "));
+      if (staggerParent) {
+        const siblings = Array.from(staggerParent.children).filter((child) => child.matches(selectors.join(", ")) || child.querySelector(selectors.join(", ")));
+        const index = Math.max(0, siblings.indexOf(element));
+        element.style.setProperty("--odyvia-reveal-delay", `${Math.min(index * 90, 360)}ms`);
+      } else {
+        element.style.setProperty("--odyvia-reveal-delay", "0ms");
+      }
+
+      element.classList.add("odyvia-reveal");
+    });
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -526,13 +630,13 @@
           observer.unobserve(entry.target);
         });
       },
-      { threshold: 0.12 }
+      {
+        threshold: 0.14,
+        rootMargin: "0px 0px -10% 0px",
+      }
     );
 
-    elements.forEach((element) => {
-      element.classList.add("odyvia-reveal");
-      observer.observe(element);
-    });
+    elements.forEach((element) => observer.observe(element));
   }
 
   function openBookingModal(destination) {
@@ -686,5 +790,6 @@
     });
   }
 })();
+
 
 
