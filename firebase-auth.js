@@ -1,4 +1,4 @@
-﻿import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-analytics.js";
 import {
   getAuth,
@@ -10,6 +10,7 @@ import {
   signInWithPopup,
   updateProfile,
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
+import { consumePostLoginRoute } from "./auth-redirect.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDgPLrImmrMxQqeQVvbfGlLdAPOtiN3p1A",
@@ -23,6 +24,8 @@ const firebaseConfig = {
 
 const STORAGE_KEY = "odyviaCurrentUser";
 const app = initializeApp(firebaseConfig);
+let authRedirectHandled = false;
+let authActionInProgress = false;
 
 try {
   getAnalytics(app);
@@ -41,9 +44,10 @@ document.addEventListener("DOMContentLoaded", () => {
   wireSocialButtons(form);
   onAuthStateChanged(auth, (user) => {
     if (!user) return;
+
     cacheCurrentUser(user);
-    if (pageType === "login" || pageType === "signup" || pageType === "forgot") {
-      window.location.replace("profile.html");
+    if ((pageType === "login" || pageType === "signup" || pageType === "forgot") && !authRedirectHandled && !authActionInProgress) {
+      redirectAuthenticatedUser(form);
     }
   });
 
@@ -91,16 +95,19 @@ function initLogin(form) {
 
     if (!isValid) return;
 
+    authActionInProgress = true;
     setLoading(submitButton, true, "Logging in...");
 
     try {
       const credential = await signInWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
       cacheCurrentUser(credential.user);
-      showFormNote(form, "Login successful. Redirecting to your profile...");
-      window.location.replace("profile.html");
+      redirectAuthenticatedUser(form, "Login successful.");
     } catch (error) {
       showFormNote(form, mapAuthError(error, "login"), true);
     } finally {
+      if (!authRedirectHandled) {
+        authActionInProgress = false;
+      }
       setLoading(submitButton, false, "Login");
     }
   });
@@ -142,6 +149,7 @@ function initSignup(form) {
 
     if (!isValid) return;
 
+    authActionInProgress = true;
     setLoading(submitButton, true, "Creating account...");
 
     try {
@@ -151,11 +159,13 @@ function initSignup(form) {
         ...credential.user,
         displayName: nameInput.value.trim(),
       });
-      showFormNote(form, "Account created successfully. Redirecting to your profile...");
-      window.location.replace("profile.html");
+      redirectAuthenticatedUser(form, "Account created successfully.");
     } catch (error) {
       showFormNote(form, mapAuthError(error, "signup"), true);
     } finally {
+      if (!authRedirectHandled) {
+        authActionInProgress = false;
+      }
       setLoading(submitButton, false, "Create Account");
     }
   });
@@ -178,7 +188,7 @@ function initForgotPassword(form) {
 
     try {
       await sendPasswordResetEmail(auth, emailInput.value.trim());
-      showFormNote(form, "Password reset link sent. Please check your email inbox.");
+      showFormNote(form, "Password reset link has been sent successfully. Please check your Spam folder if you do not find the email.");
       form.reset();
     } catch (error) {
       showFormNote(form, mapAuthError(error, "forgot"), true);
@@ -196,16 +206,19 @@ function wireSocialButtons(form) {
     googleButton.type = "button";
     googleButton.addEventListener("click", async () => {
       clearFormState(form);
+      authActionInProgress = true;
       setLoading(googleButton, true, "Connecting...");
 
       try {
         const credential = await signInWithPopup(auth, googleProvider);
         cacheCurrentUser(credential.user);
-        showFormNote(form, "Google sign-in successful. Redirecting to your profile...");
-        window.location.replace("profile.html");
+        redirectAuthenticatedUser(form, "Google sign-in successful.");
       } catch (error) {
         showFormNote(form, mapAuthError(error, "google"), true);
       } finally {
+        if (!authRedirectHandled) {
+          authActionInProgress = false;
+        }
         setLoading(googleButton, false, '<img src="Logo/google.png"> Continue with Google', true);
       }
     });
@@ -215,9 +228,18 @@ function wireSocialButtons(form) {
     appleButton.type = "button";
     appleButton.addEventListener("click", () => {
       clearFormState(form);
-      showFormNote(form, "Apple Sign-In is coming soon and currently under development. Please use Google Sign-In for now.", true);
+      showFormNote(form, "Apple Sign-In is coming soon and currently under development. Please use Email or Google Sign-In for now.", true);
     });
   }
+}
+
+function redirectAuthenticatedUser(form, message = "You are already logged in.") {
+  if (authRedirectHandled) return;
+
+  authRedirectHandled = true;
+  authActionInProgress = false;
+  showFormNote(form, `${message} Redirecting...`);
+  window.location.replace(consumePostLoginRoute("profile.html"));
 }
 
 function cacheCurrentUser(user) {
@@ -279,6 +301,8 @@ function showFieldError(input, message) {
 }
 
 function showFormNote(form, message, isError = false) {
+  form.querySelectorAll(".odyvia-form-note").forEach((note) => note.remove());
+
   const note = document.createElement("div");
   note.className = "odyvia-form-note";
   note.textContent = message;

@@ -1,10 +1,13 @@
-﻿import { getDocs, collection, deleteDoc, doc, query, where } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+import { getDocs, collection, deleteDoc, doc, query, where } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
 import { auth, db } from "./firebase-config.js";
+import { redirectToLogin } from "./auth-redirect.js";
 
 const STORAGE_KEYS = {
   currentUser: "odyviaCurrentUser",
 };
+
+let isLoggingOut = false;
 
 document.addEventListener("DOMContentLoaded", () => {
   initProfile();
@@ -18,6 +21,13 @@ function initProfile() {
     if (!user) {
       localStorage.removeItem(STORAGE_KEYS.currentUser);
       renderGuestState();
+
+      if (isLoggingOut) {
+        window.location.replace("login.html");
+        return;
+      }
+
+      redirectToLogin("profile.html");
       return;
     }
 
@@ -108,6 +118,7 @@ function bindLogout() {
   logoutButton.addEventListener("click", async () => {
     logoutButton.disabled = true;
     logoutButton.textContent = "Logging out...";
+    isLoggingOut = true;
 
     try {
       await signOut(auth);
@@ -116,6 +127,7 @@ function bindLogout() {
       window.location.replace("login.html");
     } catch (error) {
       console.error("Failed to log out:", error);
+      isLoggingOut = false;
       logoutButton.disabled = false;
       logoutButton.textContent = "Logout";
     }
@@ -357,4 +369,3 @@ function escapeHtml(value) {
     return entities[char];
   });
 }
-

@@ -1,5 +1,7 @@
-﻿import { addDoc, collection } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+import { addDoc, collection } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
 import { auth, db } from "./firebase-config.js";
+import { redirectToLogin } from "./auth-redirect.js";
 
 const PACKAGE_TIERS = ["basic", "standard", "premium"];
 const CHILD_MULTIPLIER = 0.5;
@@ -96,14 +98,31 @@ const state = {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
-  hydrateSelection();
-  setMinimumDate();
-  initFloatingFields();
-  initCounters();
-  initForm();
-  renderTravelerCards();
-  updatePriceSummary();
+  protectAndInitBookingForm();
 });
+
+function protectAndInitBookingForm() {
+  let hasInitialized = false;
+  const unsubscribe = onAuthStateChanged(auth, (user) => {
+    if (!user) {
+      unsubscribe();
+      redirectToLogin();
+      return;
+    }
+
+    if (hasInitialized) return;
+    hasInitialized = true;
+    unsubscribe();
+
+    hydrateSelection();
+    setMinimumDate();
+    initFloatingFields();
+    initCounters();
+    initForm();
+    renderTravelerCards();
+    updatePriceSummary();
+  });
+}
 
 function hydrateSelection() {
   const params = new URLSearchParams(window.location.search);

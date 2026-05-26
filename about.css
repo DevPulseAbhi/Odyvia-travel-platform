@@ -148,7 +148,7 @@ a {
   align-items: flex-end;
   background:
     linear-gradient(90deg, rgba(3, 15, 27, 0.84) 0%, rgba(3, 15, 27, 0.46) 42%, rgba(3, 15, 27, 0.2) 100%),
-    url("Background-1.jpg") center/cover no-repeat;
+    url("Images/Background-1.jpg") center/cover no-repeat;
 }
 
 .hero-backdrop {

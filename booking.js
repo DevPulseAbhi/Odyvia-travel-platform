@@ -1,4 +1,5 @@
-﻿import { auth } from "./firebase-config.js";
+import { auth } from "./firebase-config.js";
+import { redirectToLogin } from "./auth-redirect.js";
 
 (function () {
   "use strict";
@@ -13,7 +14,7 @@
       image: "Places/Lakshadweep/Lakshadweep-1.jpg",
       images: [
         "Places/Lakshadweep/Lakshadweep-1.jpg",
-        "Places/Lakshadweep/Lakshadweep-2.jpeg",
+        "Places/Lakshadweep/Lakshadweep-2.jpg",
         "Places/Lakshadweep/Lakshadweep-3.jpg",
         "Places/Lakshadweep/Lakshadweep-4.jpg",
         "Places/Lakshadweep/Lakshadweep-5.jpg",
@@ -102,7 +103,7 @@
         "Places/Manali/Manali-1.jpg",
         "Places/Manali/Manali-2.jpg",
         "Places/Manali/Manali-3.jpg",
-        "Places/Manali/Manali-4.jpeg",
+        "Places/Manali/Manali-4.jpg",
         "Places/Manali/Manali-5.jpg",
       ],
       overview:
@@ -986,13 +987,14 @@
       })
     );
 
+    const bookingRoute = `booking-form.html?destination=${encodeURIComponent(activeTripKey)}&package=${encodeURIComponent(packageKey)}`;
     const currentUser = auth.currentUser || readJson("odyviaCurrentUser", null);
     if (!currentUser) {
-      window.location.href = "login.html";
+      redirectToLogin(bookingRoute);
       return;
     }
 
-    window.location.href = `booking-form.html?destination=${encodeURIComponent(activeTripKey)}&package=${encodeURIComponent(packageKey)}`;
+    window.location.href = bookingRoute;
   }
 
   function showToast(message) {
@@ -1044,6 +1046,7 @@
     });
   }
 })();
+
 
 
 
