@@ -59,16 +59,31 @@
 
             <section class="trips-section reveal-card">
                 <div class="section-heading">
-                    <p class="section-label">Booking History</p>
-                    <h2>My Trips</h2>
+                    <p class="section-label">My Bookings</p>
+                    <h2>Your Booking History</h2>
+                </div>
+
+                <div class="booking-stats" id="bookingStats" hidden>
+                    <article class="booking-stat-card">
+                        <span>Total Bookings</span>
+                        <strong id="statTotalBookings">0</strong>
+                    </article>
+                    <article class="booking-stat-card">
+                        <span>Confirmed Trips</span>
+                        <strong id="statConfirmedBookings">0</strong>
+                    </article>
+                    <article class="booking-stat-card">
+                        <span>Upcoming Travel</span>
+                        <strong id="statUpcomingDate">No trip yet</strong>
+                    </article>
                 </div>
 
                 <div class="trip-grid" id="tripGrid"></div>
 
                 <div class="empty-state" id="emptyState">
                     <div class="empty-icon">✦</div>
-                    <h3>No trips booked yet.</h3>
-                    <p>Once your bookings are confirmed, they will appear here for quick access.</p>
+                    <h3>No bookings yet.</h3>
+                    <p>Once your bookings are confirmed, they will appear here with payment details and trip references.</p>
                     <a href="index.html#destinations" class="profile-btn primary">Explore Destinations</a>
                 </div>
             </section>

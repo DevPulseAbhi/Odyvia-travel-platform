@@ -1,4 +1,4 @@
-import { addDoc, collection } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+import { collection, doc, setDoc } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
 import { auth, db } from "./firebase-config.js";
 import { redirectToLogin } from "./auth-redirect.js";
@@ -6,6 +6,15 @@ import { redirectToLogin } from "./auth-redirect.js";
 const PACKAGE_TIERS = ["basic", "standard", "premium"];
 const CHILD_MULTIPLIER = 0.5;
 const TAX_RATE = 0.05;
+const LATEST_BOOKING_KEY = "odyviaLatestBooking";
+const BOOKING_INTENT_KEY = "odyviaBookingIntent";
+
+const PAYMENT_METHODS = {
+  upi: { label: "UPI", loading: "Verifying UPI payment..." },
+  card: { label: "Card", loading: "Authorising card payment..." },
+  netbanking: { label: "Net Banking", loading: "Redirecting to bank gateway..." },
+  wallet: { label: "Wallet", loading: "Confirming wallet payment..." },
+};
 
 const tripCatalog = {
   lakshadweep: {
@@ -95,6 +104,7 @@ const state = {
   packageKey: "premium",
   adults: 1,
   children: 0,
+  paymentMethod: "upi",
 };
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -118,9 +128,13 @@ function protectAndInitBookingForm() {
     setMinimumDate();
     initFloatingFields();
     initCounters();
+    initPaymentMethods();
+    initInputFormatting();
+    initLiveSummary();
     initForm();
+    prefillLeadTraveler(user);
     renderTravelerCards();
-    updatePriceSummary();
+    updateCheckoutSummary();
   });
 }
 
@@ -141,14 +155,37 @@ function hydrateSelection() {
   setText("selectedDuration", trip.duration);
   setText("adultBasePrice", formatPrice(selectedPackage.adultPrice));
   setText("summaryPackage", `${selectedPackage.label} - ${selectedPackage.title}`);
+  setText("summaryDestination", trip.name);
+}
+
+function prefillLeadTraveler(user) {
+  const leadName = document.getElementById("leadName");
+  const leadEmail = document.getElementById("leadEmail");
+
+  if (leadName && !leadName.value) {
+    leadName.value = user.displayName || deriveNameFromEmail(user.email) || "";
+  }
+
+  if (leadEmail && !leadEmail.value) {
+    leadEmail.value = user.email || "";
+  }
+
+  initFloatingFields();
 }
 
 function initFloatingFields() {
-  document.querySelectorAll(".floating-field input, .floating-field textarea").forEach((field) => {
+  document.querySelectorAll(".floating-field input, .floating-field textarea, .floating-field select").forEach((field) => {
     const wrapper = field.closest(".floating-field");
-    const sync = () => wrapper.classList.toggle("is-filled", Boolean(field.value));
-    field.addEventListener("input", sync);
-    sync();
+    if (!wrapper) return;
+
+    if (!field.dataset.floatListenerBound) {
+      const sync = () => wrapper.classList.toggle("is-filled", Boolean(field.value));
+      field.addEventListener("input", sync);
+      field.addEventListener("change", sync);
+      field.dataset.floatListenerBound = "true";
+    }
+
+    wrapper.classList.toggle("is-filled", Boolean(field.value));
   });
 }
 
@@ -171,10 +208,109 @@ function initCounters() {
 
     updateCounterText();
     renderTravelerCards();
-    updatePriceSummary();
+    updateCheckoutSummary();
   });
 
   updateCounterText();
+}
+
+function initPaymentMethods() {
+  const paymentMethodGrid = document.getElementById("paymentMethodGrid");
+  if (!paymentMethodGrid) return;
+
+  paymentMethodGrid.addEventListener("change", (event) => {
+    const input = event.target.closest('input[name="paymentMethod"]');
+    if (!input) return;
+
+    state.paymentMethod = input.value in PAYMENT_METHODS ? input.value : "upi";
+    syncPaymentMethodUi();
+    updateCheckoutSummary();
+  });
+
+  syncPaymentMethodUi();
+}
+
+function syncPaymentMethodUi() {
+  document.querySelectorAll(".payment-method-card").forEach((card) => {
+    const input = card.querySelector('input[name="paymentMethod"]');
+    const isActive = Boolean(input && input.value === state.paymentMethod);
+    card.classList.toggle("is-active", isActive);
+  });
+
+  document.querySelectorAll(".payment-panel").forEach((panel) => {
+    const isActive = panel.dataset.methodPanel === state.paymentMethod;
+    panel.classList.toggle("is-active", isActive);
+    panel.hidden = !isActive;
+  });
+}
+
+function initInputFormatting() {
+  const cardNumber = document.getElementById("cardNumber");
+  const cardExpiry = document.getElementById("cardExpiry");
+  const cardCvv = document.getElementById("cardCvv");
+  const walletPhone = document.getElementById("walletPhone");
+  const leadPhone = document.getElementById("leadPhone");
+  const upiId = document.getElementById("upiId");
+
+  if (cardNumber) {
+    cardNumber.addEventListener("input", () => {
+      const digits = cardNumber.value.replace(/\D/g, "").slice(0, 19);
+      cardNumber.value = digits.replace(/(.{4})/g, "$1 ").trim();
+    });
+  }
+
+  if (cardExpiry) {
+    cardExpiry.addEventListener("input", () => {
+      const digits = cardExpiry.value.replace(/\D/g, "").slice(0, 4);
+      if (digits.length <= 2) {
+        cardExpiry.value = digits;
+        return;
+      }
+
+      cardExpiry.value = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+    });
+  }
+
+  if (cardCvv) {
+    cardCvv.addEventListener("input", () => {
+      cardCvv.value = cardCvv.value.replace(/\D/g, "").slice(0, 4);
+    });
+  }
+
+  [walletPhone, leadPhone].forEach((field) => {
+    if (!field) return;
+    field.addEventListener("input", () => {
+      field.value = field.value.replace(/[^\d+\-\s]/g, "").slice(0, 15);
+    });
+  });
+
+  if (upiId) {
+    upiId.addEventListener("input", () => {
+      upiId.value = upiId.value.replace(/\s+/g, "").toLowerCase();
+    });
+  }
+}
+
+function initLiveSummary() {
+  const travelDate = document.getElementById("travelDate");
+  const bookingForm = document.getElementById("bookingForm");
+
+  if (travelDate) {
+    travelDate.addEventListener("change", updateCheckoutSummary);
+  }
+
+  if (!bookingForm) return;
+
+  bookingForm.addEventListener("input", (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+
+    if (target.id === "travelDate" || target.id === "leadName" || target.id === "leadEmail" || target.id === "leadPhone") {
+      updateCheckoutSummary();
+    }
+  });
+
+  bookingForm.addEventListener("change", updateCheckoutSummary);
 }
 
 function updateCounterText() {
@@ -184,6 +320,8 @@ function updateCounterText() {
 
 function renderTravelerCards() {
   const travelerList = document.getElementById("travelerList");
+  if (!travelerList) return;
+
   const totalTravelers = state.adults + state.children;
 
   travelerList.innerHTML = Array.from({ length: totalTravelers }, (_, index) => {
@@ -226,29 +364,33 @@ function renderTravelerCards() {
     `;
   }).join("");
 
-  document.querySelectorAll(".traveler-card select").forEach((select) => {
-    select.classList.add("traveler-select");
-    const wrapper = select.closest(".floating-field");
-    const sync = () => wrapper.classList.toggle("is-filled", Boolean(select.value));
-    select.addEventListener("change", sync);
-    sync();
-  });
-
   initFloatingFields();
 }
 
-function updatePriceSummary() {
+function updateCheckoutSummary() {
   const pricing = getPricingBreakdown();
+  const trip = getCurrentTrip();
+  const travelDate = document.getElementById("travelDate")?.value || "";
+  const totalTravelers = state.adults + state.children;
+  const paymentMethod = PAYMENT_METHODS[state.paymentMethod]?.label || "UPI";
 
+  setText("summaryDestination", trip.name);
+  setText("summaryTravelDate", travelDate ? formatDate(travelDate) : "Select a date");
+  setText("summaryPaymentMethod", paymentMethod);
   setText("summaryAdults", `${state.adults} x ${formatPrice(pricing.adultUnit)}`);
   setText("summaryChildren", `${state.children} x ${formatPrice(pricing.childUnit)}`);
   setText("summarySubtotal", formatPrice(pricing.subtotal));
   setText("summaryTaxes", formatPrice(pricing.taxes));
   setText("summaryTotal", formatPrice(pricing.total));
+  setText(
+    "summaryBookingState",
+    `${totalTravelers} traveler${totalTravelers === 1 ? "" : "s"} will be booked under ${paymentMethod}. This demo checkout saves the booking instantly after a successful fake payment.`
+  );
 }
 
 function initForm() {
   const form = document.getElementById("bookingForm");
+  if (!form) return;
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -258,40 +400,77 @@ function initForm() {
 
     const button = document.getElementById("confirmBookingBtn");
     const note = document.getElementById("formNote");
-    const label = button.querySelector(".btn-label");
+    const label = button?.querySelector(".btn-label");
 
-    button.classList.add("is-loading");
-    button.disabled = true;
-    note.textContent = "";
-    if (label) label.textContent = "Saving Booking...";
+    if (button) {
+      button.classList.add("is-loading");
+      button.disabled = true;
+    }
+
+    if (note) {
+      note.textContent = "";
+      note.classList.remove("is-error");
+    }
+
+    if (label) {
+      label.textContent = PAYMENT_METHODS[state.paymentMethod]?.loading || "Processing payment...";
+    }
 
     try {
-      const booking = buildBookingRecord();
-      await addDoc(collection(db, "bookings"), booking);
-      form.reset();
-      state.adults = 1;
-      state.children = 0;
-      updateCounterText();
-      renderTravelerCards();
-      initFloatingFields();
-      updatePriceSummary();
-      setMinimumDate();
-      note.textContent = "Booking captured successfully. You can review it anytime from your profile.";
+      await simulateMockPayment(note);
+
+      const bookingRef = doc(collection(db, "bookings"));
+      const booking = buildBookingRecord(bookingRef.id);
+      await setDoc(bookingRef, booking);
+
+      localStorage.setItem(
+        LATEST_BOOKING_KEY,
+        JSON.stringify({
+          ref: bookingRef.id,
+          bookingId: booking.bookingId,
+          savedAt: booking.createdAt,
+        })
+      );
+      localStorage.removeItem(BOOKING_INTENT_KEY);
+
+      window.location.replace(`booking-confirmation.html?ref=${encodeURIComponent(bookingRef.id)}`);
     } catch (error) {
-      console.error("Failed to save booking:", error);
-      note.textContent = "We could not save your booking right now. Please try again.";
+      console.error("Failed to complete booking:", error);
+
+      if (note) {
+        note.textContent = "We could not complete your booking right now. Please check your details and try again.";
+        note.classList.add("is-error");
+      }
     } finally {
-      button.classList.remove("is-loading");
-      button.disabled = false;
-      if (label) label.textContent = "Confirm Booking";
+      if (button) {
+        button.classList.remove("is-loading");
+        button.disabled = false;
+      }
+
+      if (label) {
+        label.textContent = "Complete Mock Payment";
+      }
     }
   });
 }
 
-function buildBookingRecord() {
+async function simulateMockPayment(note) {
+  if (note) {
+    note.textContent = `${PAYMENT_METHODS[state.paymentMethod]?.label || "Payment"} selected. Processing your demo payment...`;
+  }
+
+  await wait(1400);
+
+  if (note) {
+    note.textContent = "Payment successful. Generating your booking confirmation...";
+  }
+
+  await wait(900);
+}
+
+function buildBookingRecord(documentId) {
   const user = auth.currentUser;
   if (!user) {
-    console.error("Cannot save booking: no authenticated user.");
     throw new Error("unauthenticated");
   }
 
@@ -299,24 +478,33 @@ function buildBookingRecord() {
   const selectedPackage = getSelectedPackage();
   const pricing = getPricingBreakdown();
   const travelers = collectTravelerDetails();
+  const payment = buildPaymentPayload(pricing.total);
   const leadName = document.getElementById("leadName").value.trim();
   const leadEmail = document.getElementById("leadEmail").value.trim();
   const leadPhone = document.getElementById("leadPhone").value.trim();
   const travelDate = document.getElementById("travelDate").value;
   const pickupCity = document.getElementById("pickupCity").value.trim();
   const specialRequests = document.getElementById("specialRequests").value.trim();
-  const bookingTimestamp = new Date().toISOString();
+  const createdAt = new Date().toISOString();
+  const bookingId = generateBookingId();
 
   return {
+    id: documentId,
+    bookingId,
     userId: user.uid,
+    userName: user.displayName || deriveNameFromEmail(user.email) || "Traveler",
+    userEmail: user.email || leadEmail,
     destination: trip.name,
     destinationKey: state.destinationKey,
     image: trip.image,
     selectedPackage: state.packageKey,
     packageType: state.packageKey,
     packageLabel: `${selectedPackage.label} - ${selectedPackage.title}`,
+    packageName: selectedPackage.title,
+    tripDuration: trip.duration,
     travelerCount: state.adults + state.children,
     travelers: state.adults + state.children,
+    totalTravelers: state.adults + state.children,
     travelerDetails: travelers,
     leadTraveler: {
       fullName: leadName,
@@ -336,10 +524,55 @@ function buildBookingRecord() {
       total: pricing.total,
     },
     totalPrice: pricing.total,
-    status: "Pending",
-    bookingTimestamp,
-    createdAt: bookingTimestamp,
+    paymentMethod: payment.methodLabel,
+    paymentMethodKey: payment.methodKey,
+    paymentStatus: payment.status,
+    transactionId: payment.transactionId,
+    payment,
+    status: "Confirmed",
+    bookingTimestamp: createdAt,
+    createdAt,
+    confirmedAt: payment.paidAt,
   };
+}
+
+function buildPaymentPayload(amount) {
+  const methodKey = state.paymentMethod;
+  const methodLabel = PAYMENT_METHODS[methodKey]?.label || "UPI";
+  const paidAt = new Date().toISOString();
+  const transactionId = generateTransactionId();
+  const payload = {
+    methodKey,
+    methodLabel,
+    status: "Paid",
+    amount,
+    paidAt,
+    transactionId,
+  };
+
+  if (methodKey === "upi") {
+    payload.upiId = document.getElementById("upiId").value.trim().toLowerCase();
+    payload.maskedUpiId = maskUpiId(payload.upiId);
+  }
+
+  if (methodKey === "card") {
+    const digits = document.getElementById("cardNumber").value.replace(/\D/g, "");
+    payload.cardHolderName = document.getElementById("cardHolderName").value.trim();
+    payload.cardLast4 = digits.slice(-4);
+    payload.maskedCard = maskCardNumber(digits);
+  }
+
+  if (methodKey === "netbanking") {
+    payload.bankName = document.getElementById("bankName").value;
+  }
+
+  if (methodKey === "wallet") {
+    payload.walletProvider = document.getElementById("walletProvider").value;
+    payload.walletPhone = document.getElementById("walletPhone").value.trim();
+    payload.maskedWalletPhone = maskPhoneNumber(payload.walletPhone);
+  }
+
+  return payload;
 }
 
 function collectTravelerDetails() {
@@ -388,26 +621,75 @@ function validateForm() {
     valid = validateSelect(genderId, `Select gender for Traveler ${travelerNumber}.`) && valid;
   });
 
+  valid = validatePaymentDetails() && valid;
   return valid;
+}
+
+function validatePaymentDetails() {
+  if (state.paymentMethod === "upi") {
+    return validatePattern("upiId", /^[a-z0-9._-]{2,}@[a-z]{2,}$/i, "Enter a valid UPI ID.");
+  }
+
+  if (state.paymentMethod === "card") {
+    const cardDigits = document.getElementById("cardNumber").value.replace(/\D/g, "");
+    let valid = true;
+
+    valid = validateRequired("cardHolderName", "Enter the name on your card.") && valid;
+
+    if (cardDigits.length < 13 || cardDigits.length > 19) {
+      setFieldError(document.getElementById("cardNumber"), "Enter a valid card number.");
+      valid = false;
+    }
+
+    if (!validateCardExpiry("cardExpiry")) {
+      valid = false;
+    }
+
+    if (!/^\d{3,4}$/.test(document.getElementById("cardCvv").value.trim())) {
+      setFieldError(document.getElementById("cardCvv"), "Enter a valid CVV.");
+      valid = false;
+    }
+
+    return valid;
+  }
+
+  if (state.paymentMethod === "netbanking") {
+    return validateSelect("bankName", "Please select your bank.");
+  }
+
+  if (state.paymentMethod === "wallet") {
+    const providerOk = validateSelect("walletProvider", "Please select a wallet.");
+    const phoneOk = validatePhone("walletPhone", "Please enter a valid wallet mobile number.");
+    return providerOk && phoneOk;
+  }
+
+  return true;
 }
 
 function validateRequired(id, message) {
   const field = document.getElementById(id);
-  if (field.value.trim()) return true;
+  if (field && field.value.trim()) return true;
   setFieldError(field, message);
   return false;
 }
 
 function validateEmail(id, message) {
   const field = document.getElementById(id);
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field.value.trim())) return true;
+  if (field && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field.value.trim())) return true;
   setFieldError(field, message);
   return false;
 }
 
 function validatePhone(id, message) {
   const field = document.getElementById(id);
-  if (/^[0-9+\-\s]{10,15}$/.test(field.value.trim())) return true;
+  if (field && /^[0-9+\-\s]{10,15}$/.test(field.value.trim())) return true;
+  setFieldError(field, message);
+  return false;
+}
+
+function validatePattern(id, pattern, message) {
+  const field = document.getElementById(id);
+  if (field && pattern.test(field.value.trim())) return true;
   setFieldError(field, message);
   return false;
 }
@@ -436,16 +718,49 @@ function validateAge(id, travelerType, message) {
 
 function validateSelect(id, message) {
   const field = document.getElementById(id);
-  if (field.value) return true;
+  if (field && field.value) return true;
   setFieldError(field, message);
   return false;
 }
 
+function validateCardExpiry(id) {
+  const field = document.getElementById(id);
+  const value = field.value.trim();
+  const match = value.match(/^(\d{2})\/(\d{2})$/);
+
+  if (!match) {
+    setFieldError(field, "Enter expiry in MM/YY format.");
+    return false;
+  }
+
+  const month = Number(match[1]);
+  const year = Number(`20${match[2]}`);
+  if (month < 1 || month > 12) {
+    setFieldError(field, "Enter a valid expiry month.");
+    return false;
+  }
+
+  const now = new Date();
+  const expiry = new Date(year, month, 0, 23, 59, 59, 999);
+  if (expiry < now) {
+    setFieldError(field, "This card appears to be expired.");
+    return false;
+  }
+
+  return true;
+}
+
 function setFieldError(field, message) {
+  if (!field) return;
+
   const wrapper = field.closest(".floating-field");
   const error = document.getElementById(`${field.id}Error`);
-  wrapper.classList.add("has-error");
-  error.textContent = message;
+  if (wrapper) {
+    wrapper.classList.add("has-error");
+  }
+  if (error) {
+    error.textContent = message;
+  }
 }
 
 function clearErrors() {
@@ -457,6 +772,8 @@ function clearErrors() {
 
 function setMinimumDate() {
   const dateField = document.getElementById("travelDate");
+  if (!dateField) return;
+
   const today = new Date();
   const yyyy = today.getFullYear();
   const mm = String(today.getMonth() + 1).padStart(2, "0");
@@ -473,13 +790,78 @@ function getSelectedPackage() {
 }
 
 function setText(id, value) {
-  document.getElementById(id).textContent = value;
+  const element = document.getElementById(id);
+  if (element) {
+    element.textContent = value;
+  }
 }
 
 function formatPrice(value) {
-  return `Rs. ${Math.round(value).toLocaleString("en-IN")}`;
+  return `Rs. ${Math.round(Number(value) || 0).toLocaleString("en-IN")}`;
+}
+
+function formatDate(value) {
+  if (!value) return "Select a date";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 }
 
 function normalizeKey(value) {
   return String(value).toLowerCase().replace(/[^a-z0-9]+/g, "");
+}
+
+function generateBookingId() {
+  const now = new Date();
+  const dateToken = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0"),
+  ].join("");
+  const randomToken = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return `ODV-${dateToken}-${randomToken}`;
+}
+
+function generateTransactionId() {
+  return `PAY${Date.now()}${Math.floor(Math.random() * 900 + 100)}`;
+}
+
+function maskUpiId(value) {
+  const [name = "", handle = ""] = String(value).split("@");
+  if (!name || !handle) return value;
+
+  const visible = name.slice(0, 2);
+  const hidden = "*".repeat(Math.max(name.length - 2, 1));
+  return `${visible}${hidden}@${handle}`;
+}
+
+function maskCardNumber(value) {
+  const digits = String(value).replace(/\D/g, "");
+  if (!digits) return "";
+  const last4 = digits.slice(-4);
+  return `**** **** **** ${last4}`;
+}
+
+function maskPhoneNumber(value) {
+  const digits = String(value).replace(/\D/g, "");
+  if (digits.length < 4) return value;
+  return `${"*".repeat(Math.max(digits.length - 4, 1))}${digits.slice(-4)}`;
+}
+
+function deriveNameFromEmail(email) {
+  if (!email) return "";
+  return email
+    .split("@")[0]
+    .replace(/[._-]+/g, " ")
+    .trim()
+    .split(" ")
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
+function wait(ms) {
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, ms);
+  });
 }

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Odyvia | Booking Confirmed</title>
+    <link rel="stylesheet" href="booking-confirmation.css">
+</head>
+
+<body>
+    <header class="booking-header">
+        <nav class="booking-nav" aria-label="Main navigation">
+            <a href="index.html" class="brand">
+                <img src="Logo/Company-logo.png" alt="Odyvia">
+            </a>
+            <button class="nav-toggle" type="button" aria-expanded="false" aria-label="Open navigation menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <div class="nav-links nav-menu">
+                <a href="index.html">Home</a>
+                <a href="about.html">About Us</a>
+                <a href="index.html#destinations">Destinations</a>
+                <a href="contact.html">Contact Us</a>
+                <a href="profile.html">Profile</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="confirmation-page">
+        <section class="confirmation-hero">
+            <div class="hero-backdrop"></div>
+            <div class="hero-content">
+                <p class="eyebrow">Odyvia confirmation</p>
+                <h1>Your Booking Is Confirmed</h1>
+                <p>Your mock payment was successful and your trip has been saved to your account.</p>
+            </div>
+        </section>
+
+        <section class="confirmation-shell">
+            <article class="confirmation-card reveal-card" id="confirmationCard" hidden>
+                <div class="confirmation-status">
+                    <div class="success-badge">Confirmed</div>
+                    <p class="status-copy">Booking ID</p>
+                    <h2 id="confirmationBookingId">ODV-00000000-ABCD</h2>
+                    <p id="confirmationLeadText">A confirmation has been generated for your trip.</p>
+                </div>
+
+                <div class="confirmation-grid">
+                    <section class="detail-card">
+                        <div class="detail-header">
+                            <p class="section-label">Trip Summary</p>
+                            <h3 id="confirmationDestination">Trip Destination</h3>
+                        </div>
+
+                        <div class="detail-list">
+                            <div class="detail-row">
+                                <span>Package</span>
+                                <strong id="confirmationPackage">Premium Package</strong>
+                            </div>
+                            <div class="detail-row">
+                                <span>Duration</span>
+                                <strong id="confirmationDuration">4 Days / 3 Nights</strong>
+                            </div>
+                            <div class="detail-row">
+                                <span>Travel Date</span>
+                                <strong id="confirmationTravelDate">12 Jun 2026</strong>
+                            </div>
+                            <div class="detail-row">
+                                <span>Travellers</span>
+                                <strong id="confirmationTravelers">2</strong>
+                            </div>
+                            <div class="detail-row">
+                                <span>Pickup City</span>
+                                <strong id="confirmationPickup">Not provided</strong>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="detail-card">
+                        <div class="detail-header">
+                            <p class="section-label">Payment</p>
+                            <h3>Payment Snapshot</h3>
+                        </div>
+
+                        <div class="detail-list">
+                            <div class="detail-row">
+                                <span>Method</span>
+                                <strong id="confirmationPaymentMethod">UPI</strong>
+                            </div>
+                            <div class="detail-row">
+                                <span>Status</span>
+                                <strong id="confirmationPaymentStatus">Paid</strong>
+                            </div>
+                            <div class="detail-row">
+                                <span>Transaction ID</span>
+                                <strong id="confirmationTransactionId">PAY0000000000</strong>
+                            </div>
+                            <div class="detail-row">
+                                <span>Amount Paid</span>
+                                <strong id="confirmationAmount">Rs. 0</strong>
+                            </div>
+                            <div class="detail-row">
+                                <span>Paid On</span>
+                                <strong id="confirmationPaidOn">12 Jun 2026</strong>
+                            </div>
+                            <div class="detail-row">
+                                <span>Payment Detail</span>
+                                <strong id="confirmationPaymentDetail">Secure demo checkout</strong>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <section class="detail-card lead-card">
+                    <div class="detail-header">
+                        <p class="section-label">Lead Traveler</p>
+                        <h3>Your Contact Details</h3>
+                    </div>
+
+                    <div class="detail-list">
+                        <div class="detail-row">
+                            <span>Name</span>
+                            <strong id="confirmationLeadName">Traveler</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Email</span>
+                            <strong id="confirmationLeadEmail">traveler@example.com</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Phone</span>
+                            <strong id="confirmationLeadPhone">+91 00000 00000</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Special Requests</span>
+                            <strong id="confirmationRequests">Not provided</strong>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="confirmation-actions">
+                    <a href="profile.html" class="confirmation-btn primary">View My Bookings</a>
+                    <a href="index.html#destinations" class="confirmation-btn secondary">Book Another Trip</a>
+                </div>
+            </article>
+
+            <article class="confirmation-card empty-confirmation reveal-card" id="confirmationEmpty">
+                <div class="success-badge muted">Unavailable</div>
+                <h2>No booking details were found.</h2>
+                <p>Open your profile to review saved trips or head back to destinations to make a new booking.</p>
+                <div class="confirmation-actions">
+                    <a href="profile.html" class="confirmation-btn primary">Open My Bookings</a>
+                    <a href="index.html#destinations" class="confirmation-btn secondary">Explore Destinations</a>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-col">
+                <img src="Logo/Company-logo.png" alt="Odyvia Logo" class="footer-logo">
+                <p class="tagline">Your trusted partner for unforgettable journeys.</p>
+            </div>
+
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="index.html#destinations">Destinations</a></li>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="contact.html">Contact Us</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="booking.html?destination=rishikesh">Packages</a></li>
+                    <li><a href="profile.html">My Bookings</a></li>
+                    <li><a href="contact.html">Support</a></li>
+                    <li><a href="forgot.html">Help</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Follow Us</h4>
+                <div class="social-icons">
+                    <a href="#"><img src="Logo/facebook.png" alt="Facebook"></a>
+                    <a href="#"><img src="Logo/instagram.png" alt="Instagram"></a>
+                    <a href="#"><img src="Logo/twitter.png" alt="Twitter"></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2026 Odyvia | All rights reserved <br>Designed & Developed by Abhinav Deshwal</p>
+        </div>
+    </footer>
+
+    <script type="module" src="booking-confirmation.js"></script>
+    <script src="odyvia.js"></script>
+</body>
+
+</html>

@@ -281,6 +281,34 @@ img {
   font-size: clamp(1.7rem, 4vw, 2rem);
 }
 
+.booking-stats {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.booking-stat-card {
+  padding: 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(15, 76, 107, 0.08);
+  box-shadow: 0 12px 28px rgba(15, 76, 107, 0.06);
+}
+
+.booking-stat-card span {
+  display: block;
+  color: #748391;
+  font-size: 13px;
+}
+
+.booking-stat-card strong {
+  display: block;
+  margin-top: 10px;
+  color: #12324a;
+  font-size: clamp(1.1rem, 4vw, 1.5rem);
+}
+
 .trip-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -325,6 +353,14 @@ img {
 .trip-top h3 {
   color: #12324a;
   font-size: 1.25rem;
+}
+
+.trip-reference {
+  color: #0288d1;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .trip-package {
@@ -460,8 +496,12 @@ img {
   margin-top: 18px;
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 10px;
+}
+
+.confirmation-link {
+  border: 1px solid rgba(15, 76, 107, 0.12);
 }
 
 .view-toggle-btn,
@@ -652,6 +692,7 @@ img {
     justify-content: stretch;
   }
 
+  .confirmation-link,
   .view-toggle-btn,
   .cancel-booking-btn {
     flex: 1 1 100%;
@@ -661,6 +702,10 @@ img {
 @media (min-width: 768px) {
   .traveler-detail-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .booking-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .booking-nav {
@@ -721,4 +766,3 @@ img {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
-

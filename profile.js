@@ -1,4 +1,4 @@
-import { getDocs, collection, deleteDoc, doc, query, where } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+import { collection, doc, getDocs, query, updateDoc, where } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
 import { auth, db } from "./firebase-config.js";
 import { redirectToLogin } from "./auth-redirect.js";
@@ -44,9 +44,11 @@ function initProfile() {
     try {
       const bookings = await loadUserBookings(user.uid);
       renderTrips(bookings);
+      renderBookingStats(bookings);
     } catch (error) {
       console.error("Failed to fetch bookings:", error);
       renderTrips([]);
+      renderBookingStats([]);
     }
   });
 }
@@ -85,30 +87,38 @@ function bindBookingActions() {
 
     const tripCard = button.closest(".trip-card");
     const bookingId = tripCard?.dataset.bookingId;
+    const statusBadge = tripCard?.querySelector(".status-badge");
     if (!tripCard || !bookingId) return;
 
     button.disabled = true;
     button.textContent = "Cancelling...";
 
     try {
-      await deleteDoc(doc(db, "bookings", bookingId));
-      tripCard.remove();
-      syncEmptyState();
+      await updateDoc(doc(db, "bookings", bookingId), {
+        status: "Cancelled",
+        cancelledAt: new Date().toISOString(),
+      });
+
+      tripCard.dataset.status = "Cancelled";
+      if (statusBadge) {
+        statusBadge.textContent = "Cancelled";
+        statusBadge.className = "status-badge status-cancelled";
+      }
+      button.textContent = "Cancelled";
+      button.disabled = true;
+      button.setAttribute("aria-disabled", "true");
+
+      const bookings = Array.from(document.querySelectorAll(".trip-card")).map((card) => ({
+        status: card.dataset.status || "Pending",
+        travelDate: card.dataset.travelDate || "",
+      }));
+      renderBookingStatsFromCards(bookings);
     } catch (error) {
       console.error("Failed to cancel booking:", error);
       button.disabled = false;
       button.textContent = "Cancel Booking";
     }
   });
-}
-
-function syncEmptyState() {
-  const tripGrid = document.getElementById("tripGrid");
-  const emptyState = document.getElementById("emptyState");
-  if (!tripGrid || !emptyState) return;
-
-  const remainingTrips = tripGrid.querySelectorAll(".trip-card").length;
-  emptyState.classList.toggle("is-visible", remainingTrips === 0);
 }
 
 function bindLogout() {
@@ -141,6 +151,7 @@ function renderGuestState() {
   setText("profileAvatar", "G");
   toggleActions(true);
   renderTrips([]);
+  renderBookingStats([]);
 }
 
 function renderUserState(user) {
@@ -188,13 +199,18 @@ function renderTrips(bookings) {
       const status = normalizeStatus(booking.status || "Pending");
       const image = booking.image || "Places/Rishikesh/Rishikesh-1.jpg";
       const travelers = booking.travelerCount || booking.travelers || booking.totalTravelers || 1;
+      const bookingReference = booking.bookingId || booking.id || "Reference pending";
+      const paymentMethod = booking.paymentMethod || booking.payment?.methodLabel || "Payment pending";
+      const paymentStatus = booking.paymentStatus || booking.payment?.status || "Pending";
+      const canCancel = status !== "Cancelled";
 
       return `
-        <article class="trip-card" data-booking-id="${escapeHtml(booking.id || "")}">
+        <article class="trip-card" data-booking-id="${escapeHtml(booking.id || "")}" data-status="${escapeHtml(status)}" data-travel-date="${escapeHtml(booking.travelDate || "")}">
           <div class="trip-image" style="background-image: url('${escapeHtml(image)}');"></div>
           <div class="trip-body">
             <div class="trip-top">
               <div>
+                <p class="trip-reference">${escapeHtml(bookingReference)}</p>
                 <h3>${escapeHtml(booking.destination || "Trip Booking")}</h3>
                 <p class="trip-package">${escapeHtml(booking.packageLabel || booking.selectedPackage || booking.packageType || "Package")}</p>
               </div>
@@ -206,16 +222,21 @@ function renderTrips(bookings) {
                 <strong>${escapeHtml(formatDate(booking.travelDate))}</strong>
               </div>
               <div class="trip-meta-item">
-                <span>Travelers</span>
+                <span>Travellers</span>
                 <strong>${escapeHtml(String(travelers))}</strong>
+              </div>
+              <div class="trip-meta-item">
+                <span>Payment</span>
+                <strong>${escapeHtml(`${paymentMethod} - ${paymentStatus}`)}</strong>
               </div>
             </div>
             <div class="trip-details" aria-hidden="true">
               ${renderBookingDetails(booking)}
             </div>
             <div class="trip-actions">
+              <a href="booking-confirmation.html?ref=${encodeURIComponent(booking.id || "")}" class="profile-btn secondary confirmation-link">Confirmation</a>
               <button type="button" class="profile-btn secondary view-toggle-btn" aria-expanded="false">View More</button>
-              <button type="button" class="profile-btn secondary cancel-booking-btn">Cancel Booking</button>
+              <button type="button" class="profile-btn secondary cancel-booking-btn" ${canCancel ? "" : 'disabled aria-disabled="true"'}>${canCancel ? "Cancel Booking" : "Cancelled"}</button>
             </div>
           </div>
         </article>
@@ -231,7 +252,9 @@ function renderBookingDetails(booking) {
   const leadTraveler = booking.leadTraveler || {};
   const travelerDetails = Array.isArray(booking.travelerDetails) ? booking.travelerDetails : [];
   const pricing = booking.priceBreakdown || {};
+  const payment = booking.payment || {};
 
+  details.push(renderDetailRow("Booking ID", booking.bookingId || booking.id || "Not available"));
   details.push(renderDetailRow("Package name", booking.packageLabel || booking.selectedPackage || booking.packageType || "Package"));
   details.push(renderDetailRow("Travel date", formatDate(booking.travelDate)));
   details.push(renderDetailRow("Pickup city", pickupCity));
@@ -292,11 +315,71 @@ function renderBookingDetails(booking) {
     `);
   }
 
+  if (booking.paymentMethod || Object.keys(payment).length) {
+    details.push(`
+      <div class="trip-detail-block">
+        <h4>Payment</h4>
+        <div class="trip-detail-list">
+          ${renderDetailRow("Method", booking.paymentMethod || payment.methodLabel || "Not provided")}
+          ${renderDetailRow("Status", booking.paymentStatus || payment.status || "Pending")}
+          ${renderDetailRow("Transaction ID", booking.transactionId || payment.transactionId || "Not provided")}
+          ${renderDetailRow("Payment detail", resolvePaymentDetail(payment))}
+          ${renderDetailRow("Paid on", formatDateTime(booking.confirmedAt || payment.paidAt))}
+        </div>
+      </div>
+    `);
+  }
+
   if (booking.bookingTimestamp || booking.createdAt) {
     details.push(renderDetailRow("Booked on", formatDateTime(booking.bookingTimestamp || booking.createdAt)));
   }
 
   return `<div class="trip-detail-stack">${details.join("")}</div>`;
+}
+
+function renderBookingStats(bookings) {
+  const stats = document.getElementById("bookingStats");
+  if (!stats) return;
+
+  if (!bookings.length) {
+    stats.hidden = true;
+    setText("statTotalBookings", "0");
+    setText("statConfirmedBookings", "0");
+    setText("statUpcomingDate", "No trip yet");
+    return;
+  }
+
+  stats.hidden = false;
+  setText("statTotalBookings", String(bookings.length));
+  setText("statConfirmedBookings", String(bookings.filter((booking) => normalizeStatus(booking.status) === "Confirmed").length));
+  setText("statUpcomingDate", resolveUpcomingTrip(bookings));
+}
+
+function renderBookingStatsFromCards(bookings) {
+  const stats = document.getElementById("bookingStats");
+  if (!stats) return;
+
+  const normalizedBookings = bookings.map((booking) => ({
+    status: booking.status,
+    travelDate: booking.travelDate,
+  }));
+
+  stats.hidden = normalizedBookings.length === 0;
+  setText("statTotalBookings", String(normalizedBookings.length));
+  setText("statConfirmedBookings", String(normalizedBookings.filter((booking) => normalizeStatus(booking.status) === "Confirmed").length));
+  setText("statUpcomingDate", resolveUpcomingTrip(normalizedBookings));
+}
+
+function resolveUpcomingTrip(bookings) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const upcoming = bookings
+    .map((booking) => new Date(booking.travelDate))
+    .filter((date) => !Number.isNaN(date.getTime()) && date >= today)
+    .sort((a, b) => a - b)[0];
+
+  return upcoming ? formatDate(upcoming.toISOString()) : "No trip yet";
 }
 
 function renderDetailRow(label, value) {
@@ -306,6 +389,15 @@ function renderDetailRow(label, value) {
       <strong>${escapeHtml(value)}</strong>
     </div>
   `;
+}
+
+function resolvePaymentDetail(payment) {
+  if (payment.maskedUpiId) return payment.maskedUpiId;
+  if (payment.maskedCard) return payment.maskedCard;
+  if (payment.bankName) return payment.bankName;
+  if (payment.walletProvider && payment.maskedWalletPhone) return `${payment.walletProvider} (${payment.maskedWalletPhone})`;
+  if (payment.walletProvider) return payment.walletProvider;
+  return "Not provided";
 }
 
 function normalizeStatus(status) {
@@ -354,7 +446,10 @@ function capitalizeWord(value) {
 }
 
 function setText(id, value) {
-  document.getElementById(id).textContent = value;
+  const element = document.getElementById(id);
+  if (element) {
+    element.textContent = value;
+  }
 }
 
 function escapeHtml(value) {

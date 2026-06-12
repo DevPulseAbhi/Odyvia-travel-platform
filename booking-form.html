@@ -62,6 +62,30 @@
             <div class="booking-grid">
                 <section class="booking-form-card reveal-card">
                     <form id="bookingForm" novalidate>
+                        <section class="checkout-steps" aria-label="Booking progress">
+                            <article class="step-pill is-active">
+                                <span>1</span>
+                                <div>
+                                    <strong>Traveller Details</strong>
+                                    <p>Tell us who is travelling</p>
+                                </div>
+                            </article>
+                            <article class="step-pill is-active">
+                                <span>2</span>
+                                <div>
+                                    <strong>Booking Summary</strong>
+                                    <p>Review your live checkout</p>
+                                </div>
+                            </article>
+                            <article class="step-pill is-active">
+                                <span>3</span>
+                                <div>
+                                    <strong>Mock Payment</strong>
+                                    <p>Choose a payment method</p>
+                                </div>
+                            </article>
+                        </section>
+
                         <section class="form-section">
                             <div class="section-heading">
                                 <p class="section-label">Lead Traveler</p>
@@ -160,9 +184,157 @@
                             </div>
                         </section>
 
+                        <section class="form-section">
+                            <div class="section-heading">
+                                <p class="section-label">Payment</p>
+                                <h2>Choose Your Payment Method</h2>
+                            </div>
+
+                            <div class="payment-method-grid" id="paymentMethodGrid">
+                                <label class="payment-method-card is-active">
+                                    <input type="radio" name="paymentMethod" value="upi" checked>
+                                    <span class="payment-method-icon">U</span>
+                                    <span class="payment-method-copy">
+                                        <strong>UPI</strong>
+                                        <small>Pay via your UPI ID</small>
+                                    </span>
+                                </label>
+
+                                <label class="payment-method-card">
+                                    <input type="radio" name="paymentMethod" value="card">
+                                    <span class="payment-method-icon">C</span>
+                                    <span class="payment-method-copy">
+                                        <strong>Card</strong>
+                                        <small>Debit or credit card</small>
+                                    </span>
+                                </label>
+
+                                <label class="payment-method-card">
+                                    <input type="radio" name="paymentMethod" value="netbanking">
+                                    <span class="payment-method-icon">N</span>
+                                    <span class="payment-method-copy">
+                                        <strong>Net Banking</strong>
+                                        <small>Pay from your bank</small>
+                                    </span>
+                                </label>
+
+                                <label class="payment-method-card">
+                                    <input type="radio" name="paymentMethod" value="wallet">
+                                    <span class="payment-method-icon">W</span>
+                                    <span class="payment-method-copy">
+                                        <strong>Wallet</strong>
+                                        <small>Use a saved wallet</small>
+                                    </span>
+                                </label>
+                            </div>
+
+                            <div class="payment-panels">
+                                <div class="payment-panel is-active" data-method-panel="upi">
+                                    <div class="payment-panel-copy">
+                                        <h3>UPI Payment</h3>
+                                        <p>Use any supported UPI app for this demo checkout.</p>
+                                    </div>
+
+                                    <div class="field-grid">
+                                        <div class="floating-field">
+                                            <input id="upiId" name="upiId" type="text" placeholder=" " autocomplete="off">
+                                            <label for="upiId">UPI ID</label>
+                                            <p class="field-error" id="upiIdError"></p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="payment-panel" data-method-panel="card" hidden>
+                                    <div class="payment-panel-copy">
+                                        <h3>Card Payment</h3>
+                                        <p>Enter your card details to simulate a secure checkout.</p>
+                                    </div>
+
+                                    <div class="field-grid">
+                                        <div class="floating-field">
+                                            <input id="cardHolderName" name="cardHolderName" type="text" placeholder=" " autocomplete="cc-name">
+                                            <label for="cardHolderName">Cardholder Name</label>
+                                            <p class="field-error" id="cardHolderNameError"></p>
+                                        </div>
+                                    </div>
+
+                                    <div class="field-grid">
+                                        <div class="floating-field">
+                                            <input id="cardNumber" name="cardNumber" type="text" inputmode="numeric" maxlength="23" placeholder=" " autocomplete="cc-number">
+                                            <label for="cardNumber">Card Number</label>
+                                            <p class="field-error" id="cardNumberError"></p>
+                                        </div>
+                                    </div>
+
+                                    <div class="field-grid two-column">
+                                        <div class="floating-field">
+                                            <input id="cardExpiry" name="cardExpiry" type="text" inputmode="numeric" maxlength="5" placeholder=" " autocomplete="cc-exp">
+                                            <label for="cardExpiry">Expiry (MM/YY)</label>
+                                            <p class="field-error" id="cardExpiryError"></p>
+                                        </div>
+
+                                        <div class="floating-field">
+                                            <input id="cardCvv" name="cardCvv" type="password" inputmode="numeric" maxlength="4" placeholder=" " autocomplete="cc-csc">
+                                            <label for="cardCvv">CVV</label>
+                                            <p class="field-error" id="cardCvvError"></p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="payment-panel" data-method-panel="netbanking" hidden>
+                                    <div class="payment-panel-copy">
+                                        <h3>Net Banking</h3>
+                                        <p>Select your bank to complete this mock bank transfer.</p>
+                                    </div>
+
+                                    <div class="field-grid">
+                                        <div class="floating-field">
+                                            <select id="bankName" name="bankName">
+                                                <option value="">Select your bank</option>
+                                                <option value="State Bank of India">State Bank of India</option>
+                                                <option value="HDFC Bank">HDFC Bank</option>
+                                                <option value="ICICI Bank">ICICI Bank</option>
+                                                <option value="Axis Bank">Axis Bank</option>
+                                                <option value="Punjab National Bank">Punjab National Bank</option>
+                                            </select>
+                                            <label for="bankName">Bank Name</label>
+                                            <p class="field-error" id="bankNameError"></p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="payment-panel" data-method-panel="wallet" hidden>
+                                    <div class="payment-panel-copy">
+                                        <h3>Wallet Payment</h3>
+                                        <p>Choose a wallet and mobile number to simulate payment approval.</p>
+                                    </div>
+
+                                    <div class="field-grid two-column">
+                                        <div class="floating-field">
+                                            <select id="walletProvider" name="walletProvider">
+                                                <option value="">Select wallet</option>
+                                                <option value="Paytm">Paytm</option>
+                                                <option value="PhonePe Wallet">PhonePe Wallet</option>
+                                                <option value="Amazon Pay">Amazon Pay</option>
+                                                <option value="Mobikwik">Mobikwik</option>
+                                            </select>
+                                            <label for="walletProvider">Wallet</label>
+                                            <p class="field-error" id="walletProviderError"></p>
+                                        </div>
+
+                                        <div class="floating-field">
+                                            <input id="walletPhone" name="walletPhone" type="tel" placeholder=" ">
+                                            <label for="walletPhone">Wallet Mobile Number</label>
+                                            <p class="field-error" id="walletPhoneError"></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
                         <div class="form-actions">
                             <button id="confirmBookingBtn" class="confirm-btn" type="submit">
-                                <span class="btn-label">Confirm Booking</span>
+                                <span class="btn-label">Complete Mock Payment</span>
                                 <span class="btn-loader" aria-hidden="true"></span>
                             </button>
                             <p class="form-note" id="formNote" aria-live="polite"></p>
@@ -179,6 +351,21 @@
                     <div class="summary-block">
                         <small>Package</small>
                         <strong id="summaryPackage">Premium Package</strong>
+                    </div>
+
+                    <div class="summary-line">
+                        <span>Destination</span>
+                        <strong id="summaryDestination">Rishikesh &amp; Haridwar</strong>
+                    </div>
+
+                    <div class="summary-line">
+                        <span>Travel Date</span>
+                        <strong id="summaryTravelDate">Select a date</strong>
+                    </div>
+
+                    <div class="summary-line">
+                        <span>Payment Method</span>
+                        <strong id="summaryPaymentMethod">UPI</strong>
                     </div>
 
                     <div class="summary-line">
@@ -204,6 +391,11 @@
                     <div class="summary-total">
                         <span>Total Amount</span>
                         <strong id="summaryTotal">Rs. 19,949</strong>
+                    </div>
+
+                    <div class="summary-note-card">
+                        <p class="summary-note-label">Checkout Note</p>
+                        <p id="summaryBookingState">This is a demo payment flow. After success, your booking will be saved and confirmed instantly.</p>
                     </div>
                 </aside>
             </div>
