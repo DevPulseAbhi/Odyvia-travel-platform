@@ -277,17 +277,21 @@ a {
   border: 1px solid rgba(79, 195, 247, 0.14);
 }
 
+.team-item strong {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 1rem;
+}
+
 .team-item span {
   display: block;
+  margin-top: 6px;
   color: var(--ink-soft);
   font-size: 0.92rem;
 }
 
-.team-item strong {
-  display: block;
-  margin-top: 6px;
-  color: var(--ink);
-  font-size: 1rem;
+.team-item span li{
+  list-style-type: none;
 }
 
 .why-odyvia {
